@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 public class RegistrationServiceImplTest {
     private static final String VALID_LOGIN = "validLogin";
     private static final String VALID_PASSWORD = "validPassword";
+    private static final String INVALID_CASE = "abcde";
     private static final int VALID_AGE = 18;
 
     private static RegistrationService registrationService;
@@ -90,7 +91,7 @@ public class RegistrationServiceImplTest {
         user.setAge(VALID_AGE);
         assertEquals(user, registrationService.register(user));
 
-        User anotherUser = createUser("anotherLogin", VALID_PASSWORD, 20);
+        User anotherUser = createUser("anotherLogin", VALID_PASSWORD, VALID_AGE);
         assertEquals(anotherUser, registrationService.register(anotherUser));
     }
 
@@ -102,7 +103,7 @@ public class RegistrationServiceImplTest {
         user.setLogin("abc");
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
-        user.setLogin("abcde");
+        user.setLogin(INVALID_CASE);
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
     }
@@ -115,7 +116,7 @@ public class RegistrationServiceImplTest {
         user.setPassword("abc");
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
-        user.setPassword("abcde");
+        user.setPassword(INVALID_CASE);
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
     }
@@ -142,7 +143,7 @@ public class RegistrationServiceImplTest {
 
     @Test
     void register_existingLogin_notOk() {
-        User existingUser = createUser(VALID_LOGIN, "aafdafdfa", 30);
+        User existingUser = createUser(VALID_LOGIN, "aafdafdfa", VALID_AGE);
         Storage.people.add(existingUser);
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
