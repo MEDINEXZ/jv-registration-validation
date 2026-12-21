@@ -158,7 +158,7 @@ public class RegistrationServiceImplTest {
                 () -> registrationService.register(user));
     }
 
-    private User createUser(String login, String password, Integer age) {
+    private User createUser(String login, String password, int age) {
         User newUser = new User();
         newUser.setLogin(login);
         newUser.setPassword(password);
