@@ -16,9 +16,18 @@ import org.junit.jupiter.api.Test;
 
 public class RegistrationServiceImplTest {
     private static final String VALID_LOGIN = "validLogin";
+    private static final String ANOTHER_VALID_LOGIN = "anotherLogin";
     private static final String VALID_PASSWORD = "validPassword";
-    private static final String INVALID_CASE = "abcde";
+    private static final String ANOTHER_PASSWORD = "anotherPassword";
+    private static final String MIN_LENGTH_VALUE = "abcdef";
+    private static final String LONGER_THAN_MIN_VALUE = "abcdefgh";
+    private static final String EMPTY_VALUE = "";
+    private static final String SHORT_VALUE = "abc";
+    private static final String ONE_CHAR_SHORT_VALUE = "abcde";
     private static final int VALID_AGE = 18;
+    private static final int ZERO_AGE = 0;
+    private static final int UNDERAGE = 17;
+    private static final int NEGATIVE_AGE = -1;
 
     private static RegistrationService registrationService;
     private User user;
@@ -70,19 +79,19 @@ public class RegistrationServiceImplTest {
 
     @Test
     void register_validLogin_ok() {
-        user.setLogin("abcdef");
+        user.setLogin(MIN_LENGTH_VALUE);
         assertEquals(user, registrationService.register(user));
 
-        User anotherUser = createUser("abcdefgh", VALID_PASSWORD, VALID_AGE);
+        User anotherUser = createUser(LONGER_THAN_MIN_VALUE, VALID_PASSWORD, VALID_AGE);
         assertEquals(anotherUser, registrationService.register(anotherUser));
     }
 
     @Test
     void register_validPassword_ok() {
-        user.setPassword("abcdef");
+        user.setPassword(MIN_LENGTH_VALUE);
         assertEquals(user, registrationService.register(user));
 
-        User anotherUser = createUser("anotherLogin", "abcdefgh", VALID_AGE);
+        User anotherUser = createUser(ANOTHER_VALID_LOGIN, LONGER_THAN_MIN_VALUE, VALID_AGE);
         assertEquals(anotherUser, registrationService.register(anotherUser));
     }
 
@@ -91,45 +100,45 @@ public class RegistrationServiceImplTest {
         user.setAge(VALID_AGE);
         assertEquals(user, registrationService.register(user));
 
-        User anotherUser = createUser("anotherLogin", VALID_PASSWORD, VALID_AGE);
+        User anotherUser = createUser(ANOTHER_VALID_LOGIN, VALID_PASSWORD, VALID_AGE);
         assertEquals(anotherUser, registrationService.register(anotherUser));
     }
 
     @Test
     void register_invalidLogin_notOk() {
-        user.setLogin("");
+        user.setLogin(EMPTY_VALUE);
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
-        user.setLogin("abc");
+        user.setLogin(SHORT_VALUE);
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
-        user.setLogin(INVALID_CASE);
+        user.setLogin(ONE_CHAR_SHORT_VALUE);
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
     }
 
     @Test
     void register_invalidPassword_notOk() {
-        user.setPassword("");
+        user.setPassword(EMPTY_VALUE);
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
-        user.setPassword("abc");
+        user.setPassword(SHORT_VALUE);
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
-        user.setPassword(INVALID_CASE);
+        user.setPassword(ONE_CHAR_SHORT_VALUE);
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
     }
 
     @Test
     void register_invalidAge_notOk() {
-        user.setAge(0);
+        user.setAge(ZERO_AGE);
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
-        user.setAge(17);
+        user.setAge(UNDERAGE);
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
-        user.setAge(-1);
+        user.setAge(NEGATIVE_AGE);
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
     }
@@ -143,7 +152,7 @@ public class RegistrationServiceImplTest {
 
     @Test
     void register_existingLogin_notOk() {
-        User existingUser = createUser(VALID_LOGIN, "aafdafdfa", VALID_AGE);
+        User existingUser = createUser(VALID_LOGIN, ANOTHER_PASSWORD, VALID_AGE);
         Storage.people.add(existingUser);
         assertThrows(RegistrationException.class,
                 () -> registrationService.register(user));
