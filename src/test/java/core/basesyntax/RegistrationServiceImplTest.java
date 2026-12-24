@@ -25,6 +25,7 @@ public class RegistrationServiceImplTest {
     private static final String SHORT_VALUE = "abc";
     private static final String ONE_CHAR_SHORT_VALUE = "abcde";
     private static final int VALID_AGE = 18;
+    private static final int OVER_MIN_AGE = 20;
     private static final int ZERO_AGE = 0;
     private static final int UNDERAGE = 17;
     private static final int NEGATIVE_AGE = -1;
@@ -100,8 +101,9 @@ public class RegistrationServiceImplTest {
         user.setAge(VALID_AGE);
         assertEquals(user, registrationService.register(user));
 
-        User anotherUser = createUser(ANOTHER_VALID_LOGIN, VALID_PASSWORD, VALID_AGE);
+        User anotherUser = createUser(ANOTHER_VALID_LOGIN, VALID_PASSWORD, OVER_MIN_AGE);
         assertEquals(anotherUser, registrationService.register(anotherUser));
+        assertTrue(Storage.people.contains(anotherUser));
     }
 
     @Test
